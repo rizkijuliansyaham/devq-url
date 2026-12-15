@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>devQ — URL Tracker</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-hover: #192133;
+      --border: #232d42;
+      --text: #e6edf7;
+      --text-muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --purple: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.14);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: #364563;
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #60a5fa;
+    }
+
+    .btn-primary:hover {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: #354566;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-name {
+      font-size: 1.05rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .repo-link {
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .repo-link:hover {
+      color: var(--text);
+      border-color: #42547a;
+    }
+
+    .url-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .url-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .url-label {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-bottom: 3px;
+    }
+
+    .label-domain {
+      background: var(--green-soft);
+      color: #34d399;
+    }
+
+    .label-github {
+      background: var(--purple-soft);
+      color: #a78bfa;
+    }
+
+    .url-anchor {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .url-anchor:hover {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: #46587d;
+    }
+
+    .copy-btn.copied {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: #06281e;
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>
+          devQ URL Tracker
+          <span class="badge-count" id="totalCount">0 Pages</span>
+        </h1>
+        <p>Kumpulan URL GitHub Pages (<code>devq.my.id</code> &amp; <code>rizkijuliansyaham.github.io</code>)</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="copyAllUrls('domain')">Copy Semua Domain URL</button>
+        <button class="btn" onclick="copyAllUrls('github')">Copy Semua GitHub URL</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Cari nama app atau repo (cth: montiq, quman)..." />
+      </div>
+    </div>
+
+    <main class="grid" id="urlGrid"></main>
+  </div>
+
+  <div class="toast" id="toast">Disalin ke clipboard!</div>
+
+  <script>
+    const CUSTOM_DOMAIN = "https://devq.my.id";
+    const GITHUB_PAGES_BASE = "https://rizkijuliansyaham.github.io";
+    const GITHUB_REPO_BASE = "https://github.com/rizkijuliansyaham";
+
+    // Tambahkan repo baru di daftar ini
+    const PAGES = [
+      { name: "Qarib", repo: "qarib-privacy-policy" },
+      { name: "Qlipboard", repo: "qlipboard-privacy-policy" },
+      { name: "MicQ", repo: "micq-privacy-policy" },
+      { name: "VolQ", repo: "VolQ-privacy-policy" },
+      { name: "QPadmote", repo: "qpadmote-privacy-policy" },
+      { name: "SholatQ", repo: "sholatQ-privacy-policy" },
+      { name: "Quman", repo: "Quman-privacy-policy" },
+      { name: "Qamera", repo: "Qamera-privacy-policy" },
+      { name: "MontiQ", repo: "montiq-privacy-policy" },
+      { name: "GistQ", repo: "gistq-privacy-policy" },
+      { name: "ResumeQ", repo: "ResumeQ-privacy-policy" },
+      { name: "MideaQ", repo: "MideaQ-privacy-policy" }
+    ];
+
+    const grid = document.getElementById("urlGrid");
+    const searchInput = document.getElementById("searchInput");
+    const totalCount = document.getElementById("totalCount");
+    const toast = document.getElementById("toast");
+
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1400);
+        }
+        showToast("URL disalin: " + text);
+      } catch {
+        showToast("Gagal menyalin URL");
+      }
+    }
+
+    function copyAllUrls(type) {
+      const base = type === "domain" ? CUSTOM_DOMAIN : GITHUB_PAGES_BASE;
+      const list = PAGES.map((item) => `${base}/${item.repo}/`).join("\n");
+      navigator.clipboard.writeText(list).then(() => {
+        showToast(`${PAGES.length} ${type === "domain" ? "Domain" : "GitHub Pages"} URL disalin!`);
+      });
+    }
+
+    function render(filter = "") {
+      const query = filter.trim().toLowerCase();
+      const filtered = PAGES.filter(
+        (p) => p.name.toLowerCase().includes(query) || p.repo.toLowerCase().includes(query)
+      );
+
+      totalCount.textContent = `${filtered.length} / ${PAGES.length} Pages`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Tidak ada halaman yang cocok dengan "<strong>${filter}</strong>"</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((item) => {
+          const domainUrl = `${CUSTOM_DOMAIN}/${item.repo}/`;
+          const githubPagesUrl = `${GITHUB_PAGES_BASE}/${item.repo}/`;
+          const repoUrl = `${GITHUB_REPO_BASE}/${item.repo}`;
+
+          return `
+            <article class="card">
+              <div class="card-header">
+                <span class="app-name">${item.name}</span>
+                <a class="repo-link" href="${repoUrl}" target="_blank" rel="noopener noreferrer" title="Buka Repository GitHub">
+                  GitHub Repo ↗
+                </a>
+              </div>
+              <div class="url-list">
+                <div class="url-row">
+                  <div class="url-info">
+                    <span class="url-label label-domain">Custom Domain</span>
+                    <a class="url-anchor" href="${domainUrl}" target="_blank" rel="noopener noreferrer" title="${domainUrl}">
+                      ${domainUrl}
+                    </a>
+                  </div>
+                  <button class="copy-btn" onclick="copyText('${domainUrl}', this)">Copy</button>
+                </div>
+                <div class="url-row">
+                  <div class="url-info">
+                    <span class="url-label label-github">GitHub Pages</span>
+                    <a class="url-anchor" href="${githubPagesUrl}" target="_blank" rel="noopener noreferrer" title="${githubPagesUrl}">
+                      ${githubPagesUrl}
+                    </a>
+                  </div>
+                  <button class="copy-btn" onclick="copyText('${githubPagesUrl}', this)">Copy</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    searchInput.addEventListener("input", (e) => render(e.target.value));
+    render();
+  </script>
+</body>
+</html>
